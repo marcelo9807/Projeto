@@ -1,6 +1,8 @@
 import express from "express";
 import connectDB from "./server.js";
 import UsersDB from "./controllers.js";
+import bcrypt from "bcryptjs";
+
 
 
 
@@ -19,8 +21,13 @@ app.get("/", (req,res)=>{
 })
 
 app.post("/Inserir", async(req,res) => {
+    const {email,senha} = req.body;
+    const saltRound = 10;
+
+
     try{
-        const usuario = await UsersDB.create(req.body);
+        const hash  = await bcrypt.hash(senha,saltRound)
+        const usuario = await UsersDB.create({ nome,email, senha: hash})
         res.json(usuario);
     } catch (error){
         res.json({error: error.message})
