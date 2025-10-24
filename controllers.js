@@ -15,4 +15,12 @@ const UsersBD = new mongoose.Schema({
     }
 });
 
+const product = new mongoose.Schema({
+    nome:{
+        type:String,
+        required: true
+    }
+    
+})
+
 export default mongoose.model("Usuarios",UsersBD);

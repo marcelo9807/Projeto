@@ -1,7 +1,8 @@
 import express from "express";
 import connectDB from "./server.js";
 import UsersDB from "./controllers.js";
-import bcrypt from "bcryptjs";
+import bcrypt, { hash } from "bcryptjs";
+import jwt from 'jsonwebtoken'
 
 
 
@@ -21,7 +22,7 @@ app.get("/", (req,res)=>{
 })
 
 app.post("/Inserir", async(req,res) => {
-    const {email,senha} = req.body;
+    const {nome,email,senha} = req.body;
     const saltRound = 10;
 
 
@@ -69,16 +70,24 @@ app.post("/login", async (req, res) => {
   const { email, senha } = req.body;
 
   try {
+
     const user = await UsersDB.findOne({ email });
-
-    if (!user || user.senha !== senha) {
-      return res.json({ message: "Email ou senha incorretos" });
+    const senhacorreta = await bcrypt.compare(senha, user.senha);
+    if(!senhacorreta ){
+        return res.json({ message: "email ou senha incorreta" })
     }
-
-    res.json({ message: "Login bem-sucedido", user });
+    
+    const token = jwt.sign({ Useremail: user.email} , "teste123",{
+        expiresIn:"1h"
+    })
+    res.json({ message: "Login bem-sucedido", user, token });
+    
   } catch (error) {
     res.json({ message: "Erro no servidor", error });
   }
 });
+app.get("/Meu-recurso", async(req,res)=> {
+    
+})
 
 app.listen(PORT,() => console.log(`servidor ouvindo na porta ${PORT}`))
