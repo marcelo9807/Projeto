@@ -86,8 +86,6 @@ app.post("/login", async (req, res) => {
     res.json({ message: "Erro no servidor", error });
   }
 });
-app.get("/Meu-recurso", async(req,res)=> {
-    
-})
 
 app.listen(PORT,() => console.log(`servidor ouvindo na porta ${PORT}`))
+app.use(express.static("public"));
