@@ -3,7 +3,8 @@ import connectDB from "./server.js";
 import UsersDB from "./controllers.js";
 import bcrypt, { hash } from "bcryptjs";
 import jwt from 'jsonwebtoken'
-import verifyToken from "./Authmiddleware.js";
+import verifyToken from './Authmiddleware.js'
+
 
 
 
@@ -38,10 +39,14 @@ app.post("/Inserir", async(req,res) => {
     }
 });
 
-app.get("/Ver", async (req,res) => {
+app.get("/Ver",verifyToken, async (req,res) => {
     try{
         const verUsuarios = await UsersDB.find();
-        res.json(verUsuarios);
+        res.json({
+            message: "usuarios encontrados",
+            user: req.user,
+            data:verUsuarios
+        });
     } catch(error){
         res.json({error: error.message})
     }
@@ -80,7 +85,7 @@ app.post("/login", async (req, res) => {
         return res.json({ message: "email ou senha incorreta" })
     }
     
-    const token = jwt.sign({ Useremail: user.email} , "teste123",{
+    const token = jwt.sign({ Useremail: user.email} , "9807",{
         expiresIn:"1h"
     })
     res.json({ message: "Login bem-sucedido", user, token });

@@ -1,21 +1,28 @@
-import jwt from "jsonwebtoken";
-import { version } from "mongoose";
-import UsersDB from "./controllers.js";
+import jwt from "jsonwebtoken"
+
+ const SECRET = "9807";
 
 
-function verifytoken (req,res,next){
-    const authHeader = req.headers["authorization"];
-    const token = authHeader  && authHeader.split(" ")[1];
+const verifyToken = (req, res, next)=>{
+    const tokenHeader = req.headers["authorization"];
+    const token = tokenHeader &&  tokenHeader.split(" ")[1];
     if(!token){
-        return res.json({error:"acesso negado: token nao fornecido"});
+        return res.status(401).json({
+            statusCode: 401,
+            message:"Não autorizado",
+        })
     }
     try{
-        const decode = jwt.verify(token,"teste123");
-        req.user = decode;
+        const decode = jwt.verify(token,SECRET);
+        req.user = decode
         next();
-    }
-    catch(error){ 
-        res.json({error:"token invalido ou experiado" });
+    }catch(error){
+        console.error(error);
+        res.status(500).json({
+            statusCode: 500,
+            message: "Token náo valido"
+        })
     }
 }
-export default verifytoken;
+
+export default verifyToken;
