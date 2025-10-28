@@ -3,6 +3,7 @@ import connectDB from "./server.js";
 import UsersDB from "./controllers.js";
 import bcrypt, { hash } from "bcryptjs";
 import jwt from 'jsonwebtoken'
+import verifyToken from "./Authmiddleware.js";
 
 
 
@@ -10,7 +11,9 @@ import jwt from 'jsonwebtoken'
 const app = express();
 
 const PORT = 3000;
-app.use (express.json());
+app.use(express.json());
+app.use(express.static("public")); 
+
 connectDB();
 
 
@@ -88,4 +91,4 @@ app.post("/login", async (req, res) => {
 });
 
 app.listen(PORT,() => console.log(`servidor ouvindo na porta ${PORT}`))
-app.use(express.static("public"));
+
