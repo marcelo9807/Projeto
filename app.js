@@ -17,14 +17,6 @@ app.use(express.static("public"));
 
 connectDB();
 
-
-
-
-
-app.get("/", (req,res)=>{
-    res.send('Servidor funcionando')
-})
-
 app.post("/Inserir", async(req,res) => {
     const {nome,email,senha} = req.body;
     const saltRound = 10;
@@ -51,12 +43,13 @@ app.get("/Ver",verifyToken, async (req,res) => {
         res.json({error: error.message})
     }
  });   
-app.put("/atualizar/:id", async(req,res) =>{
+app.put("/atualizar/:id",verifyToken, async(req,res) =>{
     try{
         const atualizarUser = await UsersDB.findByIdAndUpdate(req.params.id,
              req.body, 
              {new: true})
-        res.json(atualizarUser)
+        res.json({user: req.user,
+                data:atualizarUser})
     } catch(error){
         res.json({error: error.message})
     }
